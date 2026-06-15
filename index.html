@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📖 One Line Diary</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 홈 화면 -->
+    <div id="home-screen" class="screen active">
+        <div class="main-container">
+            <div class="logo-section">
+                <div class="logo-emoji">📖</div>
+                <h1 class="app-title">One Line Diary</h1>
+                <p class="subtitle">하루를 한 줄로 기록하는 특별한 공간</p>
+            </div>
+
+            <div class="content-section">
+                <div class="left-section">
+                    <button class="main-button" onclick="showScreen('calendar')">
+                        ✍️ 오늘의 일기 작성하기
+                    </button>
+                </div>
+
+                <div class="stamp-panel">
+                    <div class="stamp-header">
+                        📅 <span id="week-info">이번 주 출석 현황</span>
+                    </div>
+                    <div class="stamp-grid" id="stamp-grid"></div>
+                    <div class="stamp-stats">
+                        💜 총 <span id="total-diaries">0</span>개의 일기를 작성했어요!
+                    </div>
+                </div>
+            </div>
+
+            <p class="info-text">💜 매일의 소중한 순간을 기록해보세요</p>
+        </div>
+    </div>
+
+    <!-- 달력 화면 -->
+    <div id="calendar-screen" class="screen">
+        <h1 class="page-title">📖 One Line Diary</h1>
+        
+        <div class="nav-section">
+            <button class="nav-btn" onclick="prevMonth()">◀</button>
+            <h2 class="month-title" id="month-title">2024년 1월</h2>
+            <button class="nav-btn" onclick="nextMonth()">▶</button>
+        </div>
+
+        <div class="calendar-container" id="calendar-container"></div>
+
+        <div class="bottom-buttons">
+            <button class="btn btn-primary" onclick="writeToday()">✍️ 오늘 일기 쓰기</button>
+            <button class="btn btn-primary" onclick="showScreen('list')">📚 목록으로 보기</button>
+            <button class="btn btn-memo" onclick="showScreen('memo-list')">📝 메모 관리</button>
+            <button class="btn btn-secondary" onclick="showScreen('home')">🏠 홈으로</button>
+        </div>
+    </div>
+
+    <!-- 일기 작성 화면 -->
+    <div id="write-screen" class="screen">
+        <h1 class="page-title">✍️ 오늘의 일기</h1>
+
+        <div class="info-inputs">
+            <div class="input-group">
+                <label>📅 날짜:</label>
+                <input type="date" id="diary-date" class="date-input">
+            </div>
+            <div class="input-group">
+                <label>🌤️ 날씨:</label>
+                <div class="weather-options" id="weather-options">
+                    <label><input type="radio" name="weather" value="☀️" checked><span>☀️</span></label>
+                    <label><input type="radio" name="weather" value="⛅"><span>⛅</span></label>
+                    <label><input type="radio" name="weather" value="☁️"><span>☁️</span></label>
+                    <label><input type="radio" name="weather" value="🌧️"><span>🌧️</span></label>
+                    <label><input type="radio" name="weather" value="⛈️"><span>⛈️</span></label>
+                    <label><input type="radio" name="weather" value="❄️"><span>❄️</span></label>
+                </div>
+            </div>
+        </div>
+
+        <div class="title-input-section">
+            <label>📌 제목 (선택사항):</label>
+            <input type="text" id="diary-title" class="title-input" placeholder="제목을 입력하세요...">
+        </div>
+
+        <div class="content-container">
+            <div class="left-content">
+                <h3>✍️ 일기 작성</h3>
+                <textarea id="diary-content" class="diary-textarea" placeholder="오늘 하루는 어땠나요?"></textarea>
+            </div>
+
+            <div class="right-content">
+                <h3>🎨 스티커로 꾸미기</h3>
+                <div class="sticker-canvas" id="sticker-canvas"></div>
+                <div class="sticker-buttons">
+                    <button class="btn btn-primary" onclick="openStickerPanel()">🎨 스티커 추가</button>
+                    <button class="btn btn-danger" onclick="clearStickers()">🗑️ 전체 지우기</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-buttons">
+            <button class="btn btn-primary" onclick="saveDiary()">💾 저장</button>
+            <button class="btn btn-secondary" onclick="showScreen('calendar')">◀️ 달력으로</button>
+        </div>
+    </div>
+
+    <!-- 일기 상세보기 화면 -->
+    <div id="detail-screen" class="screen">
+        <h1 class="page-title" id="detail-title">📝 일기</h1>
+        <h2 class="detail-date" id="detail-date"></h2>
+
+        <div class="content-container">
+            <div class="left-content">
+                <h3>📖 일기 내용</h3>
+                <div class="diary-view" id="detail-content"></div>
+            </div>
+
+            <div class="right-content">
+                <h3>🎨 스티커 꾸미기</h3>
+                <div class="sticker-canvas" id="detail-sticker-canvas"></div>
+            </div>
+        </div>
+
+        <div class="bottom-buttons">
+            <button class="btn btn-primary" onclick="editDiary()">✏️ 수정</button>
+            <button class="btn btn-memo" onclick="exportDiary()">📤 SNS 공유</button>
+            <button class="btn btn-danger" onclick="deleteDiary()">🗑️ 삭제</button>
+            <button class="btn btn-secondary" onclick="showScreen('calendar')">◀️ 달력으로</button>
+        </div>
+    </div>
+
+    <!-- 일기 목록 화면 -->
+    <div id="list-screen" class="screen">
+        <h1 class="page-title">📚 저장된 일기</h1>
+        <div class="list-container" id="list-container"></div>
+        <div class="bottom-buttons">
+            <button class="btn btn-secondary" onclick="showScreen('calendar')">◀️ 달력으로</button>
+        </div>
+    </div>
+
+    <!-- 메모 목록 화면 -->
+    <div id="memo-list-screen" class="screen">
+        <h1 class="page-title">📝 저장된 메모</h1>
+        <div class="list-container" id="memo-list-container"></div>
+        <div class="bottom-buttons">
+            <button class="btn btn-secondary" onclick="showScreen('calendar')">◀️ 달력으로</button>
+        </div>
+    </div>
+
+    <!-- 스티커 선택 모달 -->
+    <div id="sticker-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🎨 스티커 선택</h2>
+                <span class="close" onclick="closeStickerPanel()">&times;</span>
+            </div>
+            <div class="guide-box">
+                💡 사용법: 클릭하면 캔버스에 추가됩니다
+            </div>
+            <div class="sticker-categories" id="sticker-categories"></div>
+            <button class="btn btn-primary" onclick="closeStickerPanel()">✅ 확인</button>
+        </div>
+    </div>
+
+    <!-- 메모 작성 모달 -->
+    <div id="memo-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📝 메모 작성</h2>
+                <span class="close" onclick="closeMemoModal()">&times;</span>
+            </div>
+            
+            <div class="memo-form">
+                <div class="form-group">
+                    <label>아이콘:</label>
+                    <div class="icon-options" id="icon-options">
+                        <label><input type="radio" name="memo-icon" value="🎂" checked><span>🎂</span></label>
+                        <label><input type="radio" name="memo-icon" value="💕"><span>💕</span></label>
+                        <label><input type="radio" name="memo-icon" value="🎉"><span>🎉</span></label>
+                        <label><input type="radio" name="memo-icon" value="🎁"><span>🎁</span></label>
+                        <label><input type="radio" name="memo-icon" value="⭐"><span>⭐</span></label>
+                        <label><input type="radio" name="memo-icon" value="📌"><span>📌</span></label>
+                        <label><input type="radio" name="memo-icon" value="💼"><span>💼</span></label>
+                        <label><input type="radio" name="memo-icon" value="✈️"><span>✈️</span></label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>배경 색상:</label>
+                    <div class="color-options" id="color-options">
+                        <div class="color-btn" style="background: #FFE5E5" data-color="#FFE5E5"></div>
+                        <div class="color-btn" style="background: #E5F3FF" data-color="#E5F3FF"></div>
+                        <div class="color-btn" style="background: #E5FFE5" data-color="#E5FFE5"></div>
+                        <div class="color-btn" style="background: #FFF5E5" data-color="#FFF5E5"></div>
+                        <div class="color-btn" style="background: #F5E5FF" data-color="#F5E5FF"></div>
+                        <div class="color-btn" style="background: #FFE5F5" data-color="#FFE5F5"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>메모 내용:</label>
+                    <textarea id="memo-text" class="memo-textarea" placeholder="메모를 입력하세요..."></textarea>
+                </div>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn btn-memo" onclick="saveMemo()">💾 저장하기</button>
+                <button class="btn btn-danger" id="delete-memo-btn" onclick="deleteMemo()" style="display:none;">🗑️ 삭제</button>
+                <button class="btn btn-secondary" onclick="closeMemoModal()">❌ 취소</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
